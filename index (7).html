@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Navbat</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="brand" id="shopTitle">BARBERSHOP</div>
+      <div class="sub" id="todayLabel"></div>
+    </div>
+    <div id="sessionBadge" class="badge">Mehmon</div>
+  </header>
+
+  <nav class="tabs" id="screenTabs">
+    <button data-screen="confirm" class="tab active hidden">1. Bron</button>
+    <button data-screen="my-bookings" class="tab hidden">2. Navbatlarim</button>
+    <button data-screen="barber" class="tab hidden">3. Barber</button>
+    <button data-screen="walkin" class="tab hidden">4. Qo‘lda qo‘shish</button>
+    <button data-screen="owner" class="tab hidden">5. Ega paneli</button>
+    <button data-screen="schedule" class="tab hidden">6. Kunlik jadval</button>
+    <button data-screen="web-login" class="tab hidden">7. Veb kirish</button>
+    <button data-screen="qr-card" class="tab hidden">8. A5 QR karta</button>
+  </nav>
+
+  <main class="container">
+    <!-- 1. BRON -->
+    <section id="screen-confirm" class="screen active">
+      <div class="card">
+        <div class="summary-line" id="queueSummary">Yuklanmoqda…</div>
+      </div>
+      <div class="card">
+        <h2>Navbat olish</h2>
+        <form id="bookingForm" class="grid-form">
+          <label>Ismingiz
+            <input type="text" name="client_name" placeholder="Masalan: Jasur" maxlength="100" required />
+          </label>
+          <label>Telefon
+            <input type="tel" name="client_phone" placeholder="+998901112233" required />
+          </label>
+          <label>Usta
+            <select name="barber_id" id="bookBarberSelect"></select>
+          </label>
+          <label>Xizmat
+            <select name="service_id" id="bookServiceSelect"></select>
+          </label>
+          <label class="full">Sana
+            <input type="date" name="day" id="bookDateInput" required />
+          </label>
+          <div class="full">
+            <div class="muted mb">Bo‘sh vaqtlar</div>
+            <div id="bookTimeChips" class="chips"></div>
+          </div>
+          <button type="submit" class="btn primary full">Tasdiqlash</button>
+          <button type="button" id="queueJoinBtn" class="btn full">Hozir navbatga turish (eng yaqin bo‘sh vaqt)</button>
+        </form>
+      </div>
+
+      <div id="lastConfirmedCard" class="card highlight hidden">
+        <div class="ok-tag">BRON TASDIQLANDI</div>
+        <h3 id="confClient"></h3>
+        <p id="confDetails"></p>
+        <button id="cancelBookingBtn" class="btn danger">Bronni bekor qilish</button>
+      </div>
+    </section>
+
+    <!-- 2. MENING NAVBATLARIM -->
+    <section id="screen-my-bookings" class="screen">
+      <div class="card">
+        <h2>Mening navbatlarim</h2>
+        <div id="myBookingsList" class="stack"></div>
+      </div>
+    </section>
+
+    <!-- 3. BARBER PANELI -->
+    <section id="screen-barber" class="screen">
+      <div class="card">
+        <div class="row between">
+          <h2>Bugungi navbatlar</h2>
+          <button id="goWalkinBtn" class="btn primary">+ Qo‘lda qo‘shish</button>
+        </div>
+        <div id="barberQueueList" class="stack"></div>
+      </div>
+    </section>
+
+    <!-- 4. QO'LDA QO'SHISH -->
+    <section id="screen-walkin" class="screen">
+      <div class="card">
+        <h2>Qo‘lda mijoz qo‘shish (telefon / walk-in)</h2>
+        <form id="walkinForm" class="grid-form">
+          <label>Mijoz ismi
+            <input type="text" name="client_name" placeholder="Masalan: Akbar" maxlength="100" required />
+          </label>
+          <label>Telefon (ixtiyoriy)
+            <input type="tel" name="client_phone" placeholder="+99890..." />
+          </label>
+          <label>Usta
+            <select name="barber_id" id="walkinBarberSelect"></select>
+          </label>
+          <label>Xizmat
+            <select name="service_id" id="walkinServiceSelect"></select>
+          </label>
+          <label>Vaqt (bo‘sh qoldirsangiz, eng yaqin bo‘sh vaqt)
+            <input type="time" name="at" id="walkinTimeInput" />
+          </label>
+          <button type="submit" class="btn primary full">Navbatga qo‘shish</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 5. EGA PANELI -->
+    <section id="screen-owner" class="screen">
+      <div class="card">
+        <h2>Ustalar va ish vaqti</h2>
+        <div id="ownerBarbersList" class="stack mb"></div>
+        <form id="addBarberForm" class="row wrap">
+          <input type="text" name="name" placeholder="Yangi usta ismi" maxlength="80" required />
+          <input type="text" name="role" placeholder="Mutaxassislik (masalan: Fade)" maxlength="80" />
+          <input type="text" name="work_hours" placeholder="09:00 - 20:00" value="09:00 - 20:00" />
+          <input type="number" name="tg_id" placeholder="Telegram ID (ixtiyoriy)" />
+          <button type="submit" class="btn primary">Usta qo‘shish</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Xizmatlar va narxlar</h2>
+        <div id="ownerServicesList" class="stack mb"></div>
+        <form id="addServiceForm" class="row wrap">
+          <input type="text" name="name" placeholder="Xizmat nomi" maxlength="100" required />
+          <input type="number" name="duration_min" placeholder="Daqiqa" value="30" min="5" max="480" />
+          <input type="number" name="price_uzs" placeholder="Narx (so‘m)" value="60000" min="0" />
+          <button type="submit" class="btn primary">Xizmat qo‘shish</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 6. KUNLIK JADVAL -->
+    <section id="screen-schedule" class="screen">
+      <div class="card">
+        <div class="row between">
+          <h2>Kunlik jadval</h2>
+          <input type="date" id="scheduleDateInput" />
+        </div>
+        <div id="scheduleGrid" class="schedule-grid"></div>
+      </div>
+    </section>
+
+    <!-- 7. VEB-VERSIYA KIRISH -->
+    <section id="screen-web-login" class="screen">
+      <div class="card narrow">
+        <h2>Navbat olish</h2>
+        <p class="muted">Telegramsiz ham navbat olishingiz mumkin</p>
+        <form id="webLoginForm" class="stack">
+          <label>Ismingiz
+            <input type="text" id="loginName" placeholder="Ismingizni kiriting" maxlength="100" required />
+          </label>
+          <label>Telefon raqamingiz
+            <input type="tel" id="loginPhone" placeholder="+998901234567" required />
+          </label>
+          <button type="submit" class="btn primary">Davom etish</button>
+        </form>
+        <a id="openTelegramLink" class="tg-link hidden" href="#">Telegramda ochish</a>
+      </div>
+    </section>
+
+    <!-- 8. QR KARTA (A5) -->
+    <section id="screen-qr-card" class="screen">
+      <div class="row center mb no-print">
+        <button onclick="window.print()" class="btn primary">A5 chop etish</button>
+      </div>
+      <div class="a5-sheet" id="a5Card">
+        <div class="a5-top">NAVBAT OLISH</div>
+        <h1 id="qrShopName">BARBERSHOP</h1>
+        <p class="a5-desc">Kamerani yo‘naltiring va navbatga yoziling</p>
+        <div id="qrBox" class="qr-box"></div>
+        <div id="qrUrlText" class="qr-url"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
